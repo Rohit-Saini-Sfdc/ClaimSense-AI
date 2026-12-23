@@ -19,3 +19,6 @@ venv/
 # Notebook checkpoints & scratch outputs
 .ipynb_checkpoints/
 m0_charter/
+
+# Local course reference materials (keep locally; avoid pushing third-party course PDFs/notebooks)
+reference/
