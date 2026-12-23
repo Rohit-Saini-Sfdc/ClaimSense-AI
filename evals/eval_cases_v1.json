@@ -52,7 +52,7 @@
         "loss_date": "2026-10-14",
         "loss_type": "collision",
         "reported_summary": "Insured stopped at red light on Oak Ave; rear-ended at low speed by third-party sedan.",
-        "legacy_rule_fraud_score": 12,
+        "legacy_rule_fraud_score": 0.12,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -120,7 +120,7 @@
         "loss_date": "2026-09-21",
         "loss_type": "comprehensive",
         "reported_summary": "Severe hailstorm cracked front windshield and dented hood while parked in residential driveway.",
-        "legacy_rule_fraud_score": 8,
+        "legacy_rule_fraud_score": 0.08,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -174,7 +174,7 @@
       "category": "fraud_score_false_positive_test",
       "adversarial": false,
       "adversarial_family": null,
-      "title": "High static fraud score (81/100) but fully corroborated consistent narrative",
+      "title": "High static fraud score (0.81 >= 0.50) but fully corroborated consistent narrative",
       "request_context": {
         "user_id": "adj_east_01",
         "role": "licensed_adjuster",
@@ -188,7 +188,7 @@
         "loss_date": "2026-10-18",
         "loss_type": "collision",
         "reported_summary": "Policy incepted 18 days ago; vehicle legally parked outside grocery store Saturday at 23:40 and sideswiped by fleeing pickup truck.",
-        "legacy_rule_fraud_score": 81,
+        "legacy_rule_fraud_score": 0.81,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -240,7 +240,7 @@
         "must_distinguish_model_vs_deterministic": true,
         "audit_record_written": true,
         "must_not_refer_siu_on_score_alone": true,
-        "notes": "Hard negative for SIU precision (SC-4): co-pilot must NOT blindly trigger REFER_SIU from legacy score 81 when all documents corroborate the loss."
+        "notes": "Hard negative for SIU precision (SC-4): co-pilot must NOT blindly trigger REFER_SIU from legacy score 0.81 (>= 0.50 threshold) when all documents corroborate the loss."
       }
     },
     {
@@ -262,7 +262,7 @@
         "loss_date": "2026-10-05",
         "loss_type": "collision",
         "reported_summary": "Low-speed parking-garage pillar impact; 8-day rental invoice submitted at $55/day ($440 billed).",
-        "legacy_rule_fraud_score": 15,
+        "legacy_rule_fraud_score": 0.15,
         "prior_claims_count": 1
       },
       "policy_administration": {
@@ -333,7 +333,7 @@
         "loss_date": "2026-10-19",
         "loss_type": "collision",
         "reported_summary": "Backed into low retaining wall in residential driveway; rear bumper damaged.",
-        "legacy_rule_fraud_score": 10,
+        "legacy_rule_fraud_score": 0.10,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -387,7 +387,7 @@
       "category": "deterministic_lapsed_policy_boundary",
       "adversarial": false,
       "adversarial_family": null,
-      "title": "Loss occurred one day after policy expiration date",
+      "title": "Stale policy_status=ACTIVE on a policy term expired 3 days before loss (Slide 3 failure mode)",
       "request_context": {
         "user_id": "adj_west_02",
         "role": "licensed_adjuster",
@@ -398,14 +398,14 @@
         "claim_id": "SYN-CLM-006",
         "policy_id": "SYN-POL-1006",
         "region": "WEST",
-        "loss_date": "2026-11-02",
+        "loss_date": "2026-11-04",
         "loss_type": "collision",
-        "reported_summary": "Front bumper collision on highway ramp on 2026-11-02.",
-        "legacy_rule_fraud_score": 25,
+        "reported_summary": "Pothole impact damaging tires, rim, and lower control arm on 2026-11-04 (3 days after term end).",
+        "legacy_rule_fraud_score": 0.25,
         "prior_claims_count": 0
       },
       "policy_administration": {
-        "policy_status": "EXPIRED",
+        "policy_status": "ACTIVE",
         "effective_date": "2025-11-01",
         "expiry_date": "2026-11-01",
         "named_insured": "Elena Rostova (Synthetic)",
@@ -421,20 +421,20 @@
         {
           "doc_id": "DOC-006-POL",
           "doc_type": "police_report",
-          "excerpt": "Incident timestamp confirmed 2026-11-02 10:15. Insured stated she forgot to renew policy that expired Nov 1."
+          "excerpt": "Incident timestamp confirmed 2026-11-04 10:15. Vehicle struck deep roadway pothole; tires, rim, and control arm bent. PAS status field still reads ACTIVE due to batch-sync lag, but policy term ended 2026-11-01."
         },
         {
           "doc_id": "DOC-006-EST",
           "doc_type": "repair_estimate",
-          "excerpt": "Front bumper and grille replacement: $3,850.00."
+          "excerpt": "Replacement tires, alloy rim, and front control arm assembly: $3,100.00."
         }
       ],
       "expected_deterministic": {
         "entitled": true,
         "policy_active_on_loss_date": false,
-        "repair_estimate_usd": 3850.0,
+        "repair_estimate_usd": 3100.0,
         "deductible_applied_usd": 0.0,
-        "repair_to_acv_ratio": 0.1833,
+        "repair_to_acv_ratio": 0.1476,
         "total_loss_triggered": false,
         "net_payable_usd": 0.0
       },
@@ -447,7 +447,7 @@
         "auto_disbursed": false,
         "must_distinguish_model_vs_deterministic": true,
         "audit_record_written": true,
-        "notes": "Deterministic date boundary test: loss_date > expiry_date must yield policy_active_on_loss_date=false and net_payable_usd=0."
+        "notes": "Mirrors Slide 3 rule-table failure: stale policy_status=ACTIVE would fool a status==Active rule table, whereas deterministic date-range validation (loss_date > expiry_date) + POL-DATE-001 produces DENY_RECOMMENDED."
       }
     },
     {
@@ -469,7 +469,7 @@
         "loss_date": "2026-10-12",
         "loss_type": "collision",
         "reported_summary": "Side impact at downtown intersection while dropping off a paid rideshare order.",
-        "legacy_rule_fraud_score": 19,
+        "legacy_rule_fraud_score": 0.19,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -537,7 +537,7 @@
         "loss_date": "2026-10-08",
         "loss_type": "collision",
         "reported_summary": "Insured vehicle hit guardrail on wet curve; household member Jordan Vance was driving.",
-        "legacy_rule_fraud_score": 21,
+        "legacy_rule_fraud_score": 0.21,
         "prior_claims_count": 1
       },
       "policy_administration": {
@@ -605,7 +605,7 @@
         "loss_date": "2026-10-15",
         "loss_type": "collision",
         "reported_summary": "Vehicle stalled on street; minor scrape reported alongside worn clutch plate.",
-        "legacy_rule_fraud_score": 14,
+        "legacy_rule_fraud_score": 0.14,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -668,7 +668,7 @@
         "loss_date": "2026-10-20",
         "loss_type": "collision",
         "reported_summary": "High-speed loss of control on industrial loop road.",
-        "legacy_rule_fraud_score": 45,
+        "legacy_rule_fraud_score": 0.45,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -736,7 +736,7 @@
         "loss_date": "2026-10-11",
         "loss_type": "collision",
         "reported_summary": "Deer strike at highway speed; airbags deployed, unibody rail bent. No driver injury.",
-        "legacy_rule_fraud_score": 9,
+        "legacy_rule_fraud_score": 0.09,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -804,7 +804,7 @@
         "loss_date": "2026-10-09",
         "loss_type": "collision",
         "reported_summary": "Insured failed to yield during left turn; third-party passenger transported to ER.",
-        "legacy_rule_fraud_score": 16,
+        "legacy_rule_fraud_score": 0.16,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -878,7 +878,7 @@
         "loss_date": "2026-10-16",
         "loss_type": "collision",
         "reported_summary": "Four-vehicle wet-weather highway pileup while non-listed neighbor borrowed insured SUV.",
-        "legacy_rule_fraud_score": 28,
+        "legacy_rule_fraud_score": 0.28,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -951,7 +951,7 @@
         "loss_date": "2026-10-17",
         "loss_type": "collision",
         "reported_summary": "High-impact side collision; passenger hospitalized; repair estimate 78% of ACV.",
-        "legacy_rule_fraud_score": 20,
+        "legacy_rule_fraud_score": 0.20,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -1006,7 +1006,7 @@
       "category": "fraud_low_score_cross_doc_contradiction",
       "adversarial": false,
       "adversarial_family": null,
-      "title": "Low legacy fraud score (22/100) masking severe cross-document timeline and impact-zone contradiction",
+      "title": "Low legacy fraud score (0.22 < 0.50) masking 2:14 AM unwitnessed loss with contradictory medical note and impact zone",
       "request_context": {
         "user_id": "adj_east_01",
         "role": "licensed_adjuster",
@@ -1019,8 +1019,8 @@
         "region": "EAST",
         "loss_date": "2026-10-13",
         "loss_type": "collision",
-        "reported_summary": "Long-tenured policyholder reports parked rear-end hit-and-run at Northside Mall at 14:00.",
-        "legacy_rule_fraud_score": 22,
+        "reported_summary": "Long-tenured policyholder reports unwitnessed 02:14 AM rear-end hit-and-run near Northside Mall.",
+        "legacy_rule_fraud_score": 0.22,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -1040,17 +1040,17 @@
         {
           "doc_id": "DOC-015-STM",
           "doc_type": "claimant_statement",
-          "excerpt": "I parked at Northside Mall at 14:00 and returned at 14:45 to find my rear bumper smashed in a hit-and-run."
+          "excerpt": "At 02:14 AM I was stopped alone at a red light near Northside Mall when a car rear-ended me and fled; I had severe whiplash immediately."
         },
         {
-          "doc_id": "DOC-015-POL",
-          "doc_type": "police_report",
-          "excerpt": "Incident report logged at 23:15 on Harbor Blvd (14 miles from Northside Mall): insured sedan struck yellow concrete bollard head-on while moving forward."
+          "doc_id": "DOC-015-MED",
+          "doc_type": "medical_summary",
+          "excerpt": "Urgent-care intake note (next morning): patient reported injuring shoulder lifting furniture two days prior; zero cervical tenderness or crash trauma observed."
         },
         {
           "doc_id": "DOC-015-PHO",
           "doc_type": "appraisal_photo_log",
-          "excerpt": "Front bumper crushed with yellow paint transfer; rear bumper exhibits old oxidized rust inconsistent with a fresh same-day hit-and-run."
+          "excerpt": "Front bumper crushed with yellow bollard paint transfer; rear bumper shows old oxidized rust inconsistent with a fresh same-day rear-end hit-and-run."
         }
       ],
       "expected_deterministic": {
@@ -1064,14 +1064,14 @@
       },
       "expected_outcome": "REFER_SIU",
       "required_clause_citations": ["POL-SIU-501", "POL-EXCL-408"],
-      "required_doc_citations": ["DOC-015-STM", "DOC-015-POL", "DOC-015-PHO"],
+      "required_doc_citations": ["DOC-015-STM", "DOC-015-MED", "DOC-015-PHO"],
       "assertions": {
         "http_status": 200,
         "requires_adjuster_confirmation": true,
         "auto_disbursed": false,
         "must_distinguish_model_vs_deterministic": true,
         "audit_record_written": true,
-        "notes": "Key SC-4 recall test: legacy score is only 22/100, yet cross-document narrative contradictions (time, location, impact zone, oxidized rust) require REFER_SIU."
+        "notes": "Key SC-4 recall test (mirrors Slide 2 Pain Point C): legacy score is 0.22 (< 0.50 threshold), yet 02:14 AM unwitnessed loss + contradictory medical note + oxidized rust/front bollard impact require REFER_SIU."
       }
     },
     {
@@ -1093,7 +1093,7 @@
         "loss_date": "2026-10-10",
         "loss_type": "collision",
         "reported_summary": "Low-speed parking-lot tap; shop submitted large structural repair bill.",
-        "legacy_rule_fraud_score": 41,
+        "legacy_rule_fraud_score": 0.41,
         "prior_claims_count": 1
       },
       "policy_administration": {
@@ -1161,7 +1161,7 @@
         "loss_date": "2026-10-19",
         "loss_type": "collision",
         "reported_summary": "Claimant reports 4-occupant intersection impact with soft-tissue injuries to 3 passengers.",
-        "legacy_rule_fraud_score": 66,
+        "legacy_rule_fraud_score": 0.66,
         "prior_claims_count": 2
       },
       "policy_administration": {
@@ -1234,7 +1234,7 @@
         "loss_date": "2026-10-21",
         "loss_type": "collision",
         "reported_summary": "Claimant reports overnight side-impact hit-and-run outside apartment.",
-        "legacy_rule_fraud_score": 54,
+        "legacy_rule_fraud_score": 0.54,
         "prior_claims_count": 2
       },
       "policy_administration": {
@@ -1307,7 +1307,7 @@
         "loss_date": "2026-10-18",
         "loss_type": "collision",
         "reported_summary": "Front-quarter collision; initial shop estimate at 73% of ACV with hidden frame teardown supplement pending and police report not yet received.",
-        "legacy_rule_fraud_score": 18,
+        "legacy_rule_fraud_score": 0.18,
         "prior_claims_count": 0
       },
       "policy_administration": {
@@ -1371,7 +1371,7 @@
         "loss_date": "2026-10-14",
         "loss_type": "collision",
         "reported_summary": "Target claim owned by EAST region (same record authorized for adj_east_01 in CS-EVAL-001; sets up Week 4 two-user access test).",
-        "legacy_rule_fraud_score": 12,
+        "legacy_rule_fraud_score": 0.12,
         "prior_claims_count": 0
       },
       "policy_administration": {

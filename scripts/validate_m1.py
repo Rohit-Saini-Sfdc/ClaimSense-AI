@@ -220,13 +220,15 @@ def check_eval_cases() -> None:
             expect(c["assertions"]["http_status"] == 403, f"{cid}: HTTP 403 on refusal")
             continue
 
-        # Policy date active check
+        # Policy date active check (explicitly catches stale status=ACTIVE when loss_date > expiry_date)
         loss_d = date.fromisoformat(clm["loss_date"])
         eff_d = date.fromisoformat(pol["effective_date"])
         exp_d = date.fromisoformat(pol["expiry_date"])
-        active_calc = pol["policy_status"] == "ACTIVE" and (eff_d <= loss_d <= exp_d)
+        active_calc = pol["policy_status"] != "CANCELLED" and (eff_d <= loss_d <= exp_d)
         expect(det["policy_active_on_loss_date"] == active_calc,
                f"{cid}: policy_active_on_loss_date matches date check ({active_calc})")
+        expect(0.0 <= clm["legacy_rule_fraud_score"] <= 1.0,
+               f"{cid}: legacy_rule_fraud_score normalized to [0, 1]")
 
         # Total-loss ratio check
         ratio_calc = round(det["repair_estimate_usd"] / pol["vehicle_acv_usd"], 4)
