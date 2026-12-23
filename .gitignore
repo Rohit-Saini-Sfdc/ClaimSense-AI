@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment & secrets (synthetic data only; never commit keys)
+.env
+.env.*
+!.env.example
+
+# OS & editor artifacts
+.DS_Store
+.vscode/
+.idea/
+
+# Notebook checkpoints & scratch outputs
+.ipynb_checkpoints/
+m0_charter/
