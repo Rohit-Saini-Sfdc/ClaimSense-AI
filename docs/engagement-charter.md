@@ -30,7 +30,7 @@ Decomposing the current ~120-minute manual first pass across the five operationa
 ## 3. Scope, Four-Agent Spine, Decision Outcomes & Fixed Constraints
 
 ### Co-Pilot Architecture & Four Decision Outcomes
-**ClaimSense AI** is a **four-agent claims adjudicator (`Read` → `Check Coverage` → `Assess Risk` → `Draft Decision`) wrapped around a deterministic code spine (`identity · access control · policy dates · arithmetic`)**. Given an authenticated request and `claim_id`, it returns a fixed deterministic dossier, cited model reasoning, and one of four typed recommendations (mapping to *approve, deny, route, or flag*):
+**ClaimSense AI** is a **four-agent claims adjudicator (`Document Intake` → `Coverage Check` → `Claim Assessment` → `Decision Draft`) wrapped around a deterministic code spine (`identity · access control · policy dates · arithmetic`)**. Given an authenticated request and `claim_id`, it returns a fixed deterministic dossier, cited model reasoning, and one of four typed recommendations (mapping to *approve, deny, route, or flag*):
 1. **`APPROVE_RECOMMENDED`** *(Approve)* — Active policy term, covered loss, consistent narrative, no exclusions or escalation triggers; ready for adjuster confirmation.
 2. **`DENY_RECOMMENDED`** *(Deny)* — Deterministic non-coverage (lapsed term even if status field is stale; loss below deductible) or clause-grounded exclusion (e.g., TNC rideshare, excluded driver).
 3. **`ESCALATE_SENIOR_ADJUSTER`** *(Route)* — Total-loss threshold (`repair >= 75% ACV`) triggered/borderline, bodily injury exposure, disputed liability, permissive-use ambiguity, or missing evidence.

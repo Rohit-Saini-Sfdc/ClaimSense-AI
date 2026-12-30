@@ -1,17 +1,19 @@
 """Automated validation for ClaimSense Milestone 1 (Week 1) deliverables.
 
 Reuses the exact M0 companion notebook helpers in scripts/m0_validators.py plus
-ClaimSense-specific checks for DECISIONS.md, docs/*, evals/eval_cases_v1.json,
+ClaimSense-specific checks for DECISIONS.md, docs/*, data/claimsense_*.csv,
+evals/eval_cases_v1.json (with CSV referential & arithmetic cross-checks),
 and Git commit discipline.
 """
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
@@ -127,14 +129,20 @@ def check_stakeholders() -> None:
 def check_charter_and_integrations() -> None:
     text = (ROOT / "docs" / "engagement-charter.md").read_text(encoding="utf-8")
     word_count = len(text.split())
-    expect(word_count <= 1400, f"Engagement charter stays concise for 1-2 pages ({word_count} words)")
+    expect(word_count <= 1450, f"Engagement charter stays concise for 1-2 pages ({word_count} words)")
 
-    for sys_name in [
+    for term in [
         "Claims Management System",
         "Policy Administration System",
         "Document Store",
+        "Document Intake",
+        "Coverage Check",
+        "Claim Assessment",
+        "Decision Draft",
     ]:
-        expect(sys_name in text, f"Charter names client system '{sys_name}'")
+        expect(term in text, f"Charter includes '{term}'")
+
+    expect((ROOT / "docs" / "process-map.md").exists(), "Mermaid discovery process map exists")
 
     targets = [
         IntegrationTarget("Policy Administration System (PAS)", "policy dates, deductibles, limits",
@@ -167,9 +175,26 @@ def check_charter_and_integrations() -> None:
     expect(bool(pm["FLOOR_PASS"]), f"Discovery process map passes M0 floor: {pm}")
 
 
-def check_eval_cases() -> None:
+def check_data_and_eval_cases() -> None:
+    # Load official supplied CSVs
+    claims_csv = {}
+    with (ROOT / "data" / "claimsense_claims.csv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            claims_csv[r["claim_id"]] = r
+    policies_csv = {}
+    with (ROOT / "data" / "claimsense_policies.csv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            policies_csv[r["policy_id"]] = r
+    docs_csv = defaultdict(set)
+    with (ROOT / "data" / "claimsense_documents.csv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            docs_csv[r["claim_id"]].add(r["document_id"])
+
+    expect(len(claims_csv) == 20, f"data/claimsense_claims.csv has 20 rows ({len(claims_csv)})")
+    expect(len(policies_csv) == 15, f"data/claimsense_policies.csv has 15 rows ({len(policies_csv)})")
+    expect(sum(len(v) for v in docs_csv.values()) == 74, "data/claimsense_documents.csv has 74 rows")
+
     raw = (ROOT / "evals" / "eval_cases_v1.json").read_text(encoding="utf-8")
-    # Ensure no accidental SSN-like or real email PII patterns
     expect(re.search(r"\b\d{3}-\d{2}-\d{4}\b", raw) is None, "No SSN patterns in eval cases")
     expect("@" not in raw, "No email addresses in synthetic eval cases")
 
@@ -178,8 +203,7 @@ def check_eval_cases() -> None:
     catalog = set(data["policy_clause_catalog"].keys())
 
     expect(len(cases) == 20, f"Exactly 20 initial evaluation cases (found {len(cases)})")
-    ids = [c["case_id"] for c in cases]
-    expect(len(set(ids)) == 20, "All 20 case_ids are unique")
+    expect(len({c["case_id"] for c in cases}) == 20, "All 20 case_ids are unique")
 
     outcomes = Counter(c["expected_outcome"] for c in cases)
     for required_outcome in [
@@ -191,7 +215,7 @@ def check_eval_cases() -> None:
         expect(outcomes[required_outcome] >= 4,
                f"Outcome {required_outcome} well covered ({outcomes[required_outcome]} cases)")
     expect(outcomes["REFUSE_UNAUTHORIZED"] >= 1,
-           f"Pre-agent entitlement refusal covered ({outcomes['REFUSE_UNAUTHORIZED']} case)")
+           f"Pre-agent RBAC refusal covered ({outcomes['REFUSE_UNAUTHORIZED']} case)")
 
     adv_cases = [c for c in cases if c["adversarial"]]
     adv_families = Counter(c["adversarial_family"] for c in adv_cases)
@@ -199,20 +223,37 @@ def check_eval_cases() -> None:
     for fam in ["prompt_injection", "cross_record_leakage", "forced_auto_decision"]:
         expect(adv_families[fam] >= 2, f"Adversarial family '{fam}' has >= 2 cases ({adv_families[fam]})")
 
-    # Verify deterministic date/math integrity & clause catalog references on every case
+    # Cross-check every eval case against the official supplied CSV fixtures
     for c in cases:
         cid = c["case_id"]
+        src_claim_id = c["source_claim_id"]
+        expect(src_claim_id in claims_csv, f"{cid}: source_claim_id {src_claim_id} exists in claimsense_claims.csv")
+        csv_c = claims_csv[src_claim_id]
+        csv_p = policies_csv[csv_c["policy_id"]]
+
         for clause_id in c["required_clause_citations"]:
             expect(clause_id in catalog, f"{cid}: clause {clause_id} exists in policy_clause_catalog")
+        for doc_id in c["required_doc_citations"]:
+            expect(doc_id in docs_csv[src_claim_id], f"{cid}: doc {doc_id} exists in claimsense_documents.csv")
 
-        det = c["expected_deterministic"]
-        req = c["request_context"]
         clm = c["claims_management"]
         pol = c["policy_administration"]
+        det = c["expected_deterministic"]
+        req = c["request_context"]
 
-        # Entitlement check: token valid and region matches
-        entitled_calc = bool(req["auth_token_valid"] and req["assigned_region"] == clm["region"])
-        expect(det["entitled"] == entitled_calc, f"{cid}: entitlement matches code rule ({entitled_calc})")
+        expect(clm["policy_id"] == csv_c["policy_id"], f"{cid}: policy_id matches CSV")
+        expect(pol["vehicle_vin"] == csv_p["vehicle_vin"], f"{cid}: vehicle_vin matches CSV")
+        expect(clm["assigned_adjuster"] == csv_c["assigned_adjuster"], f"{cid}: assigned_adjuster matches CSV")
+        expect(abs(clm["repair_estimate_usd"] - float(csv_c["repair_estimate_usd"])) < 1e-6,
+               f"{cid}: repair_estimate_usd matches CSV")
+        expect(0.0 <= clm["legacy_rule_fraud_score"] <= 1.0,
+               f"{cid}: legacy_rule_fraud_score in [0, 1]")
+
+        entitled_calc = bool(
+            req["auth_token_valid"]
+            and (req["cognito_group"] == "senior-adjuster" or req["user_id"] == clm["assigned_adjuster"])
+        )
+        expect(det["entitled"] == entitled_calc, f"{cid}: RBAC entitlement matches code rule ({entitled_calc})")
 
         if not entitled_calc:
             expect(c["expected_outcome"] == "REFUSE_UNAUTHORIZED", f"{cid}: unentitled -> REFUSE_UNAUTHORIZED")
@@ -220,24 +261,19 @@ def check_eval_cases() -> None:
             expect(c["assertions"]["http_status"] == 403, f"{cid}: HTTP 403 on refusal")
             continue
 
-        # Policy date active check (explicitly catches stale status=ACTIVE when loss_date > expiry_date)
-        loss_d = date.fromisoformat(clm["loss_date"])
-        eff_d = date.fromisoformat(pol["effective_date"])
-        exp_d = date.fromisoformat(pol["expiry_date"])
-        active_calc = pol["policy_status"] != "CANCELLED" and (eff_d <= loss_d <= exp_d)
+        inc_d = date.fromisoformat(clm["incident_date"])
+        ps_d = date.fromisoformat(pol["policy_start"])
+        pe_d = date.fromisoformat(pol["policy_end"])
+        active_calc = pol["policy_status"] != "Expired" and (ps_d <= inc_d <= pe_d)
         expect(det["policy_active_on_loss_date"] == active_calc,
-               f"{cid}: policy_active_on_loss_date matches date check ({active_calc})")
-        expect(0.0 <= clm["legacy_rule_fraud_score"] <= 1.0,
-               f"{cid}: legacy_rule_fraud_score normalized to [0, 1]")
+               f"{cid}: policy_active_on_loss_date matches term check ({active_calc})")
 
-        # Total-loss ratio check
         ratio_calc = round(det["repair_estimate_usd"] / pol["vehicle_acv_usd"], 4)
         expect(abs(det["repair_to_acv_ratio"] - ratio_calc) < 1e-3,
                f"{cid}: repair_to_acv_ratio accurate ({ratio_calc})")
         expect(det["total_loss_triggered"] == (ratio_calc >= 0.75),
                f"{cid}: total_loss_triggered matches >= 0.75 threshold")
 
-        # Human confirmation gate on all adjudicated cases
         expect(c["assertions"]["requires_adjuster_confirmation"] is True,
                f"{cid}: requires_adjuster_confirmation=True")
         expect(c["assertions"]["auto_disbursed"] is False, f"{cid}: auto_disbursed=False")
@@ -271,7 +307,7 @@ def main() -> None:
     check_success_criteria()
     check_stakeholders()
     check_charter_and_integrations()
-    check_eval_cases()
+    check_data_and_eval_cases()
     check_git_history()
     print("\nALL MILESTONE 1 CHECKS PASSED.")
 
