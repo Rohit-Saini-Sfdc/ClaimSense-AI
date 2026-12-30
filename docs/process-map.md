@@ -14,7 +14,7 @@ flowchart TD
     judgment["7. Write first decision<br/>Licensed Motor Adjuster (Human Judgment)<br/>Approve · Deny · Flag (SIU) · Route (Senior Specialist)"]
     gap["Discovery gap to resolve in Week 2<br/>Exact write-back schema & confirmation handoff between<br/>AI recommendation and Claims Management claim_status"]
     future["Desired co-pilot future state (Weeks 3–5)<br/>Deterministic spine (RBAC · term dates · math) + 4 cited agents<br/>(Document Intake · Coverage Check · Claim Assessment · Decision Draft)<br/>Licensed adjuster confirms every financial/coverage outcome"]
-    pain["Reported pain & CSV evidence<br/>45–150 min manual pass across 3 disconnected systems<br/>CSV traps: stale Active on expired term (CLM-2024-2822),<br/>expired marked Approved (CLM-2024-2530), 2:14 AM + medical doc<br/>contradiction (CLM-2024-1873), post-total-loss claim (CLM-2024-3041)"]
+    pain["Reported pain & CSV evidence<br/>45–90 min manual pass (~68 min avg — unvalidated baseline)<br/>across 3 disconnected systems<br/>CSV traps: stale Active on expired term (CLM-2024-2822),<br/>expired marked Approved (CLM-2024-2530), 2:14 AM + medical doc<br/>contradiction (CLM-2024-1873), post-total-loss claim (CLM-2024-3041)"]
 
     start --> notice --> gather --> coverage --> shadow_sheet --> risk --> shadow_ping --> judgment
     judgment --> gap

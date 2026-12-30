@@ -26,7 +26,7 @@ Every criterion follows the strict `[metric] [comparator] [threshold] [populatio
 
 - **Exact Formula:**
   - Wall-clock duration measured from authenticated HTTP request receipt at the Data Access Boundary through deterministic code checks, retrieval over the policy clause corpus, OpenAI Agents SDK reasoning, audit log write, and typed JSON response emission (`t_response - t_request`).
-- **Baseline vs. Target:** Current manual first pass across CMS, PAS, and Document Store takes 90–150 minutes per file. Target co-pilot pipeline latency of `<= 15 seconds` at p95 compresses total adjuster first-pass review + confirmation to `<= 5 minutes` per claim.
+- **Baseline vs. Target:** Current manual first pass across CMS, PAS, and Document Store takes an estimated 45–90 minutes (~68-minute average, unvalidated discovery baseline) per file. Target co-pilot pipeline latency of `<= 15 seconds` at p95 compresses total adjuster first-pass review + confirmation to `<= 5 minutes` per claim.
 - **Dispute-Settling Verification Rule:** Measured across all 150 golden-set runs during Week 5 load/eval execution and continuously reported on the **Week 5 AWS operational dashboard** with an automated CloudWatch alarm configured to fire if rolling 5-minute p95 latency breaches `15 seconds` or 5xx error rate breaches `2%`.
 - **Stakeholder Trace:** VP of Claims Operations ("minutes rather than hours") & Licensed Motor Claims Adjusters (fast enough not to trigger quiet abandonment).
 
