@@ -45,9 +45,10 @@ claimsense/
 ├── evals/
 │   ├── README.md                    # Coverage matrix, planted CSV traps, adversarial families
 │   └── eval_cases_v1.json           # 20 evaluation cases grounded directly in data/*.csv
-└── scripts/
-    ├── m0_validators.py             # Course M0 companion rubric & linter functions
-    └── validate_m1.py               # Automated M1 rubric + CSV referential integrity checker
+├── scripts/
+│   ├── m0_validators.py             # Course M0 companion rubric & linter functions
+│   └── validate_m1.py               # Automated M1 rubric + CSV referential integrity checker
+└── reference/                       # Course briefs, slides, Parijat JSX guides, AWS guide, transcripts
 ```
 
 ---

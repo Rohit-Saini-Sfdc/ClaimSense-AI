@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1480" viewBox="0 0 1600 1480" role="img" aria-labelledby="title description">
+  <title id="title">Meridian Bank Head of Disputes Ops persona: dispute workflow</title>
+  <desc id="description">Interview-derived current workflow from dispute classification through a provisional-credit decision, with the merchant-pattern spreadsheet identified as shadow work. The current case-closure handoff is an open discovery question; a separate dashed box shows the persona's desired future state, not a demonstrated capability.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52647a"/>
+    </marker>
+    <style>
+      .bg { fill: #f7f9fc; }
+      .title { font: 700 34px 'Segoe UI', Arial, sans-serif; fill: #14263d; }
+      .subtitle { font: 16px 'Segoe UI', Arial, sans-serif; fill: #43536a; }
+      .section { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #23364d; letter-spacing: .5px; }
+      .card { fill: #eaf2ff; stroke: #3164a5; stroke-width: 2; }
+      .shadow { fill: #fff2d6; stroke: #ad7412; stroke-width: 3; }
+      .decision { fill: #f0e9ff; stroke: #7651a5; stroke-width: 2; }
+      .caveat { fill: #f2f4f7; stroke: #657386; stroke-width: 2; stroke-dasharray: 8 6; }
+      .future { fill: #e6f5eb; stroke: #378452; stroke-width: 2; stroke-dasharray: 8 6; }
+      .nodehead { font: 700 19px 'Segoe UI', Arial, sans-serif; fill: #14263d; }
+      .body { font: 16px 'Segoe UI', Arial, sans-serif; fill: #26364a; }
+      .small { font: 14px 'Segoe UI', Arial, sans-serif; fill: #43536a; }
+      .arrow { fill: none; stroke: #52647a; stroke-width: 3; marker-end: url(#arrow); }
+      .dashed { fill: none; stroke: #657386; stroke-width: 2.5; stroke-dasharray: 8 7; marker-end: url(#arrow); }
+      .pill { fill: #fff; stroke: #c4cfdd; stroke-width: 1.5; }
+    </style>
+  </defs>
+  <rect class="bg" width="1600" height="1480"/>
+  <text class="title" x="80" y="68">Inside the dispute workflow</text>
+  <text class="subtitle" x="80" y="101">What the Head of Disputes Ops reveals when asked to walk through one case — and what still needs validation.</text>
+  <text class="section" x="80" y="148">PERSONA-DESCRIBED WORKFLOW</text>
+
+  <rect class="pill" x="80" y="169" width="1440" height="54" rx="12"/>
+  <text class="body" x="103" y="202">New dispute arrives</text>
+  <path class="arrow" d="M800 223 V247"/>
+
+  <rect class="card" x="310" y="254" width="980" height="105" rx="15"/>
+  <text class="nodehead" x="340" y="285">1 · Classify Type A vs Type B</text>
+  <text class="body" x="340" y="315">Fraud / unauthorized vs merchant / quality. The classification changes evidence, deadlines, and who may review.</text>
+  <path class="arrow" d="M800 359 V385"/>
+
+  <rect class="card" x="310" y="392" width="980" height="90" rx="15"/>
+  <text class="nodehead" x="340" y="425">2 · Look up the transaction</text>
+  <text class="body" x="340" y="454">Core banking system · inspect the disputed charge.</text>
+  <path class="arrow" d="M800 482 V508"/>
+
+  <rect class="card" x="310" y="515" width="980" height="90" rx="15"/>
+  <text class="nodehead" x="340" y="548">3 · Review recent customer activity</text>
+  <text class="body" x="340" y="577">Core banking system · about 90 days, including related charges that may explain the dispute.</text>
+  <path class="arrow" d="M800 605 V631"/>
+
+  <rect class="card" x="310" y="638" width="980" height="90" rx="15"/>
+  <text class="nodehead" x="340" y="671">4 · Check for an existing contact or ticket</text>
+  <text class="body" x="340" y="700">ServiceNow · check whether the customer already called and avoid duplicate work.</text>
+  <path class="arrow" d="M800 728 V754"/>
+
+  <rect class="shadow" x="310" y="761" width="980" height="115" rx="15"/>
+  <text class="nodehead" x="340" y="795">5 · Check merchant patterns · SHADOW WORK</text>
+  <text class="body" x="340" y="825">Senior analyst's spreadsheet · spot dispute clusters the case system cannot show one case at a time.</text>
+  <text class="small" x="340" y="853">Several analysts keep separate copies; they may disagree, and knowledge can disappear when an owner is absent.</text>
+  <path class="arrow" d="M800 876 V902"/>
+
+  <rect class="card" x="310" y="909" width="980" height="90" rx="15"/>
+  <text class="nodehead" x="340" y="942">6 · Check the reason-code policy</text>
+  <text class="body" x="340" y="971">SharePoint policy document · confirm the relevant rule.</text>
+  <path class="arrow" d="M800 999 V1025"/>
+
+  <rect class="decision" x="310" y="1032" width="980" height="102" rx="15"/>
+  <text class="nodehead" x="340" y="1067">7 · Decide whether to issue provisional credit</text>
+  <text class="body" x="340" y="1098">Human judgment with financial risk; the persona explicitly rejects a black-box auto-resolution approach.</text>
+  <path class="arrow" d="M800 1134 V1160"/>
+
+  <rect class="caveat" x="80" y="1170" width="700" height="180" rx="15"/>
+  <text class="nodehead" x="110" y="1206">Open discovery question</text>
+  <text class="body" x="110" y="1238">The script does not specify the current final handoff:</text>
+  <text class="body" x="110" y="1267">who completes, records, notifies, and closes the case?</text>
+  <text class="small" x="110" y="1310">Ask the persona; do not treat the missing detail as a requirement.</text>
+
+  <rect class="future" x="820" y="1170" width="700" height="180" rx="15"/>
+  <text class="nodehead" x="850" y="1206">Desired future state · not proven current behavior</text>
+  <text class="body" x="850" y="1238">Handle routine work; put hard cases in front of a human</text>
+  <text class="body" x="850" y="1267">with evidence gathered; never auto-credit a fraudster.</text>
+  <text class="small" x="850" y="1310">An aspiration from the persona, not a demonstrated product capability.</text>
+  <path class="dashed" d="M800 1134 C800 1148 1170 1144 1170 1160"/>
+
+  <rect class="caveat" x="80" y="1370" width="1440" height="76" rx="13"/>
+  <text class="small" x="105" y="1400">Validate before using as baselines: the persona reports a 24-minute average, roughly 1-in-8 clock breaches, and interruptions pulling</text>
+  <text class="small" x="105" y="1424">senior analysts off-queue. The runbook says the fictional clock is simplified; real obligations need compliance review.</text>
+  <text class="small" x="80" y="1468">Source: W13 Instructor Guide, Head of Disputes Ops persona and answer key. Interview-derived case example.</text>
+</svg>

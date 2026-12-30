@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClaimSense AI — Weekly Learner Guides (Weeks 1–5)</title>
+  <link rel="icon" href="data:," />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #F3F4F6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #111827;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0F2D52;
+      color: white;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .02em;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.12);
+      color: #E5E7EB;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.22); color: white; }
+    .tab-btn.active {
+      background: white;
+      color: #0F2D52;
+      font-weight: 600;
+      border-color: white;
+    }
+    .pdf-link {
+      color: #93C5FD;
+      font-size: 12px;
+      text-decoration: none;
+      margin-left: 8px;
+    }
+    .pdf-link:hover { text-decoration: underline; }
+    .stage {
+      max-width: 860px;
+      margin: 20px auto 40px;
+      background: white;
+      border-radius: 12px;
+      padding: 16px 28px 28px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+      border: 1px solid #E5E7EB;
+    }
+    .status {
+      padding: 24px;
+      text-align: center;
+      color: #6B7280;
+      font-size: 14px;
+    }
+    .error {
+      background: #FEE2E2;
+      color: #B91C1C;
+      border: 1px solid #FCA5A5;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <div id="shell"></div>
+
+  <script>
+    const GUIDES = [
+      { id: "w1", label: "Week 1 · Discovery", file: "claimsense_week1_learner_guide.jsx" },
+      { id: "w2", label: "Week 2 · Architecture", file: "claimsense_week2_architecture.jsx" },
+      { id: "w3", label: "Week 3 · Agents", file: "claimsense_week3_agents.jsx" },
+      { id: "w4", label: "Week 4 · Integration & RBAC", file: "claimsense_week4_integration.jsx" },
+      { id: "w5", label: "Week 5 · Handover", file: "claimsense_week5_handover.jsx" },
+    ];
+
+    const cache = {};
+
+    async function loadGuideComponent(file) {
+      if (cache[file]) return cache[file];
+      const res = await fetch(file);
+      if (!res.ok) throw new Error(`HTTP ${res.status} loading ${file}`);
+      let src = await res.text();
+      // Strip ESM React imports and convert default export to local function
+      src = src.replace(/^\s*import\s+.*?from\s+["']react["'];?\s*$/gm, "");
+      src = src.replace(/export\s+default\s+function\s+([A-Za-z0-9_]+)/, "function $1");
+      const compiled = Babel.transform(src, { presets: [["react", { runtime: "classic" }]] }).code;
+      const factory = new Function(
+        "React", "useState", "useEffect", "useMemo", "useRef", "useCallback",
+        compiled + "\nreturn App;"
+      );
+      const Comp = factory(
+        React, React.useState, React.useEffect, React.useMemo, React.useRef, React.useCallback
+      );
+      cache[file] = Comp;
+      return Comp;
+    }
+
+    function Shell() {
+      const [activeId, setActiveId] = React.useState("w1");
+      const [Comp, setComp] = React.useState(null);
+      const [err, setErr] = React.useState(null);
+      const [loading, setLoading] = React.useState(true);
+
+      React.useEffect(() => {
+        let cancelled = false;
+        const guide = GUIDES.find(g => g.id === activeId);
+        setLoading(true);
+        setErr(null);
+        loadGuideComponent(guide.file)
+          .then(c => { if (!cancelled) { setComp(() => c); setLoading(false); } })
+          .catch(e => { if (!cancelled) { setErr(String(e)); setLoading(false); } });
+        return () => { cancelled = true; };
+      }, [activeId]);
+
+      return React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(
+          "div",
+          { className: "topbar" },
+          React.createElement("div", { className: "brand" }, "ClaimSense AI · Interactive Weekly Guides"),
+          React.createElement(
+            "div",
+            { className: "tabs" },
+            GUIDES.map(g =>
+              React.createElement(
+                "button",
+                {
+                  key: g.id,
+                  className: "tab-btn" + (g.id === activeId ? " active" : ""),
+                  onClick: () => setActiveId(g.id),
+                },
+                g.label
+              )
+            ),
+            React.createElement(
+              "a",
+              { className: "pdf-link", href: "claimsense_aws_guide.pdf", target: "_blank", rel: "noreferrer" },
+              "AWS Guide PDF ↗"
+            )
+          )
+        ),
+        React.createElement(
+          "div",
+          { className: "stage" },
+          loading && React.createElement("div", { className: "status" }, "Loading guide..."),
+          err && React.createElement("div", { className: "error" }, err),
+          !loading && !err && Comp && React.createElement(Comp, { key: activeId })
+        )
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("shell")).render(React.createElement(Shell));
+  </script>
+</body>
+</html>
