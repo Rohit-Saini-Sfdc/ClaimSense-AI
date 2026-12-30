@@ -169,7 +169,7 @@ def check_charter_and_integrations() -> None:
     pm = score_process_map(
         steps,
         shadow_flags,
-        "First-decision outcome accuracy >= 90% and latency <= 15 seconds on the 150-case golden set",
+        "First-decision outcome accuracy >= 90% and latency <= 60 seconds at p95 on the 150-case golden set",
         known_systems={"claims management system", "policy administration system", "document store"},
     )
     expect(bool(pm["FLOOR_PASS"]), f"Discovery process map passes M0 floor: {pm}")

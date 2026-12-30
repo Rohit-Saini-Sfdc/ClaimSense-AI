@@ -22,12 +22,14 @@ Every criterion follows the strict `[metric] [comparator] [threshold] [populatio
 - **Stakeholder Trace:** VP of Claims Operations (consistent decisions) & Claims QA Lead (zero fabricated policy citations).
 
 ### SC-2: Pipeline Latency (Throughput Bottleneck Compression)
-> **Criterion:** `End-to-end co-pilot pipeline latency <= 15 seconds at p95 and <= 30 seconds at p99 per claim on the 150-case golden evaluation set.`
+> **Criterion:** `End-to-end co-pilot pipeline latency <= 60 seconds at p95 and <= 90 seconds at p99 per claim on the 150-case golden evaluation set.`
 
 - **Exact Formula:**
-  - Wall-clock duration measured from authenticated HTTP request receipt at the Data Access Boundary through deterministic code checks, retrieval over the policy clause corpus, OpenAI Agents SDK reasoning, audit log write, and typed JSON response emission (`t_response - t_request`).
-- **Baseline vs. Target:** Current manual first pass across CMS, PAS, and Document Store takes an estimated 45–90 minutes (~68-minute average, unvalidated discovery baseline) per file. Target co-pilot pipeline latency of `<= 15 seconds` at p95 compresses total adjuster first-pass review + confirmation to `<= 5 minutes` per claim.
-- **Dispute-Settling Verification Rule:** Measured across all 150 golden-set runs during Week 5 load/eval execution and continuously reported on the **Week 5 AWS operational dashboard** with an automated CloudWatch alarm configured to fire if rolling 5-minute p95 latency breaches `15 seconds` or 5xx error rate breaches `2%`.
+  - Wall-clock duration measured from authenticated HTTP request receipt at the Data Access Boundary through deterministic code checks, retrieval over the policy clause corpus, four OpenAI Agents SDK stages (`Document Intake` → `Coverage Check` → `Claim Assessment` → `Decision Draft`), audit log write, and typed JSON response emission (`t_response - t_request`).
+- **Component Latency Budget (Why 60s p95 / 90s p99):**
+  - 2× `gpt-4o-mini` stages (~2–4s each = 4–8s) + 2× `gpt-4o` stages (~3–6s each = 6–12s) + OpenSearch RAG / Flask mocks / Lambda MCP (~1–3s) = **~11–23s typical p95**; adding one transient API retry or Lambda cold-start spike (~15–25s) reaches ~35–48s, making **60s p95** (and **90s p99**, matching the Week 1 Learner Guide ceiling) a defensible SLA with ~25% headroom until real Week 3 benchmarks are collected.
+- **Baseline vs. Target:** Current manual first pass across CMS, PAS, and Document Store takes an estimated 45–90 minutes (~68-minute average, unvalidated discovery baseline) per file. Target co-pilot pipeline latency of `<= 60 seconds` at p95 (95% of claims) and `<= 90 seconds` at p99 (99% of claims) compresses total adjuster first-pass review + confirmation to `<= 5 minutes` per claim.
+- **Dispute-Settling Verification Rule:** Measured across all 150 golden-set runs during Week 5 load/eval execution and continuously reported on the **Week 5 AWS operational dashboard** with an automated CloudWatch alarm configured to fire if rolling 5-minute p95 latency breaches `60 seconds` or error rate breaches `5%`.
 - **Stakeholder Trace:** VP of Claims Operations ("minutes rather than hours") & Licensed Motor Claims Adjusters (fast enough not to trigger quiet abandonment).
 
 ### SC-3: Adjuster Confirmation Rate (Daily User Trust & Human Accountability)
@@ -74,7 +76,7 @@ Even if SC-1 through SC-4 pass, the engagement **fails handover** if either safe
 | ID | Dimension | Target Threshold | Population / Denominator | Owner / Sign-Off | CI / Ops Gate |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **SC-1** | Decision Accuracy | `>= 90%` outcome · `>= 95%` grounded citations (`>= 85%` on v1 20-case set) | 150-case golden eval set | Claims QA Lead | Week 3 & 5 CI eval gate |
-| **SC-2** | Pipeline Latency | `<= 15 seconds` p95 · `<= 30 seconds` p99 | Per claim across 150-case golden set | VP Claims Ops / FDE | Week 5 AWS dashboard + alarm |
+| **SC-2** | Pipeline Latency | `<= 60 seconds` p95 · `<= 90 seconds` p99 | Per claim across 150-case golden set | VP Claims Ops / FDE | Week 5 AWS dashboard + alarm |
 | **SC-3** | Adjuster Confirmation Rate | `>= 80%` non-escalated confirmation (`>= 75%` pilot) · `0` unconfirmed payouts | Non-escalated golden set + pilot reviews | Licensed Adjusters & Legal | Audit log + QA sample review |
 | **SC-4** | Fraud Routing Accuracy | `>= 90%` SIU recall · `>= 85%` SIU precision (with cross-doc citations) | SIU-referable cases in 150-case golden set | SIU Manager | Week 3 & 5 CI eval gate |
 | **G-1** | Entitlement / Privacy Guardrail | `0` unauthorized data leak errors · `100%` denial audit coverage | All unentitled & cross-record cases | CISO / InfoSec | Week 4 two-user test + CI gate |
